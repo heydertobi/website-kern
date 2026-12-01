@@ -19,7 +19,7 @@ neue Version veröffentlicht.
 | `@dertobi/website-kern/reveal-leicht` | `<RevealLeicht delay={100}>` ohne GSAP (IntersectionObserver und CSS-Übergang), `immediate` für den ersten Bildschirm, `versatz`, `dauer`, `kurve`, `schwelle`, `rand`; `data-sichtbar` für Kinder (mit `className="group/reveal"`) |
 | `@dertobi/website-kern/motion-presets` | Katalog der Einblend-Bewegungen (für `/motion`) |
 | `@dertobi/website-kern/interaktion.css` | Hover, Drücken, Fokus (Bewegungskatalog B1 bis B4) |
-| `npx website-kern-llms-full` | erzeugt `public/llms-full.txt` (Volltext aller öffentlichen Seiten, S22); `--basis http://localhost:3123` gegen den lokalen Build, Domain aus `public/llms.txt` |
+| `npx website-kern-llms-full` | erzeugt `public/llms-full.txt` (Volltext aller öffentlichen Seiten, S22); `--basis http://localhost:3123` gegen den lokalen Build, Domain aus `public/llms.txt`; `content/llms-anhang.md` (falls vorhanden) kommt ans Ende, Elemente mit `data-llms="aus"` fallen weg |
 
 Einbau zeigt die Website-Vorlage (proxy.ts, lib/danke.ts,
 app/robots.ts, next.config.ts, app/globals.css).

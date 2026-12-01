@@ -11,9 +11,14 @@
  *
  * Domain: --domain, sonst LLMS_DOMAIN, sonst die erste Adresse in public/llms.txt.
  * Kopf (# Name, > Kurzbeschreibung) kommt aus public/llms.txt.
+ * Anhang: content/llms-anhang.md (oder --anhang <datei>) wird ans Ende gehängt,
+ *   z. B. Anbieter, Kontakt, Preise in lesbarer Form. Fehlt die Datei, gibt es keinen Anhang.
+ * Zugeklappte Akkordeon-Antworten (hidden mit role="region" oder hidden="until-found") kommen mit.
+ * Elemente mit data-llms="aus" werden übersprungen (z. B. interaktive Rechner, deren
+ *   Zahlenreste ohne Zusammenhang nichts aussagen; der Inhalt gehört dann in den Anhang).
  * Bei jeder Inhaltsänderung neu erzeugen und mit committen; S22 meldet, wenn sie veraltet.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const ROOT_ = process.cwd();
@@ -64,7 +69,9 @@ function htmlZuMarkdown(html, seitenUrl) {
       continue;
     }
     if (!zu && !selbst) {
-      const versteckt = /aria-hidden="true"/.test(attrs) || /\shidden(\s|=|\/|$)/.test(attrs.replace(/"[^"]*"/g, '""'));
+      // Zugeklappte Akkordeon-Antworten (role="region" oder hidden="until-found") sind Inhalt
+      const zugeklappt = /role="region"/.test(attrs) || /hidden="until-found"/.test(attrs);
+      const versteckt = /aria-hidden="true"/.test(attrs) || /data-llms="aus"/.test(attrs) || (!zugeklappt && /\shidden(\s|=|\/|$)/.test(attrs.replace(/"[^"]*"/g, '""')));
       if (SKIP.has(name) || versteckt) {
         skipTiefe = 1;
         continue;
@@ -154,6 +161,15 @@ for (const pfad of pfade) {
   for (const r of ENTFERNEN) text = text.replace(r, "").replace(/\n{3,}/g, "\n\n").trim();
   teile.push("", "---", "", `## ${titel}`, "", `Quelle: ${DOMAIN}${pfad === "/" ? "/" : pfad}`, "", text);
   n++;
+}
+
+const anhangPfad = resolve(ROOT, arg("--anhang") ?? "content/llms-anhang.md");
+if (existsSync(anhangPfad)) {
+  const anhang = readFileSync(anhangPfad, "utf8").trim();
+  if (anhang) teile.push("", "---", "", anhang);
+} else if (arg("--anhang")) {
+  console.error("Anhang nicht gefunden:", anhangPfad);
+  process.exit(1);
 }
 
 const ziel = resolve(ROOT, "public/llms-full.txt");
