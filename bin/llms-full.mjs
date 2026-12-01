@@ -13,7 +13,7 @@
  * Kopf (# Name, > Kurzbeschreibung) kommt aus public/llms.txt.
  * Anhang: content/llms-anhang.md (oder --anhang <datei>) wird ans Ende gehängt,
  *   z. B. Anbieter, Kontakt, Preise in lesbarer Form. Fehlt die Datei, gibt es keinen Anhang.
- * Zugeklappte Akkordeon-Antworten (hidden mit role="region" oder hidden="until-found") kommen mit.
+ * Zugeklappte Inhalte (hidden-Attribut: Akkordeon, Reiter) kommen mit, aria-hidden und inert nicht.
  * Elemente mit data-llms="aus" werden übersprungen (z. B. interaktive Rechner, deren
  *   Zahlenreste ohne Zusammenhang nichts aussagen; der Inhalt gehört dann in den Anhang).
  * Bei jeder Inhaltsänderung neu erzeugen und mit committen; S22 meldet, wenn sie veraltet.
@@ -69,9 +69,9 @@ function htmlZuMarkdown(html, seitenUrl) {
       continue;
     }
     if (!zu && !selbst) {
-      // Zugeklappte Akkordeon-Antworten (role="region" oder hidden="until-found") sind Inhalt
-      const zugeklappt = /role="region"/.test(attrs) || /hidden="until-found"/.test(attrs);
-      const versteckt = /aria-hidden="true"/.test(attrs) || /data-llms="aus"/.test(attrs) || (!zugeklappt && /\shidden(\s|=|\/|$)/.test(attrs.replace(/"[^"]*"/g, '""')));
+      // hidden-Attribut = zugeklappter Inhalt (Akkordeon, Reiter) und zählt mit.
+      // Weg fällt nur, was ausdrücklich nicht gelesen werden soll.
+      const versteckt = /aria-hidden="true"/.test(attrs) || /\sinert(\s|=|\/|$)/.test(attrs.replace(/"[^"]*"/g, '""')) || /data-llms="aus"/.test(attrs);
       if (SKIP.has(name) || versteckt) {
         skipTiefe = 1;
         continue;
