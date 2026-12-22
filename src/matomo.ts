@@ -45,6 +45,8 @@ export interface MatomoKonfig {
 export function matomoKonfig(env: Record<string, string | undefined> = process.env): MatomoKonfig | null {
   // Lokale Entwicklung zählt nie, auch wenn die Zugangsdaten in .env.local stehen.
   if (env.NODE_ENV === "development") return null;
+  // Vorschau-Bauten (vorschau.<kunde>, *.vercel.app) zählen nie als Besuch.
+  if (env.VERCEL_ENV === "preview") return null;
   const url = env.MATOMO_URL?.replace(/\/$/, "");
   const siteId = env.MATOMO_SITE_ID;
   const token = env.MATOMO_TRACKING_TOKEN;
@@ -63,6 +65,7 @@ export function matomoKonfig(env: Record<string, string | undefined> = process.e
 export function sollGezaehltWerden(a: Aufruf): boolean {
   if (a.method !== "GET") return false;
   if (istScannerPfad(new URL(a.url).pathname)) return false;
+  if (new URL(a.url).hostname.startsWith("vorschau.")) return false;
   const h = a.headers;
 
   if (widersprochen(a)) return false;

@@ -9,17 +9,31 @@ export const VERCEL_NOINDEX: Kopf = {
   headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
 };
 
+/** vorschau.<kundendomain> (Freigabe durch den Kunden) nie indexieren, sonst steht sie als Doppelgänger bei Google. */
+export const VORSCHAU_NOINDEX: Kopf = {
+  source: "/:path*",
+  has: [{ type: "host", value: "vorschau\\.(?<vorschau>.*)" }],
+  headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+};
+
+/** Jeder Vorschau-Bau bei Vercel, unter welcher Adresse auch immer. */
+const VORSCHAU_BAU_NOINDEX: Kopf = {
+  source: "/:path*",
+  headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+};
+
 /**
  * next.config.ts jeder Kunden-Website:
  *   export default mitKern({ trailingSlash: true, … });
- * Ergänzt den noindex-Kopf für *.vercel.app, ohne eigene headers() zu verlieren.
+ * Ergänzt den noindex-Kopf für *.vercel.app, vorschau.* und jeden Vorschau-Bau, ohne eigene headers() zu verlieren.
  */
 export function mitKern(config: NextConfig = {}): NextConfig {
   const eigene = config.headers;
   return {
     ...config,
     async headers() {
-      return [VERCEL_NOINDEX, ...(eigene ? await eigene() : [])];
+      const vorschau = process.env.VERCEL_ENV === "preview" ? [VORSCHAU_BAU_NOINDEX] : [];
+      return [VERCEL_NOINDEX, VORSCHAU_NOINDEX, ...vorschau, ...(eigene ? await eigene() : [])];
     },
   };
 }

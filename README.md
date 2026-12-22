@@ -14,7 +14,7 @@ neue Version veröffentlicht.
 | `@dertobi/website-kern/seitenaufruf-route` | `POST` für `app/api/seitenaufruf/route.ts`; mit eigener Zählregel `seitenaufrufRoute({ zaehlen })` |
 | `@dertobi/website-kern/seitenwechsel` | `<Seitenwechsel />` meldet Seitenwechsel in der App |
 | `@dertobi/website-kern/robots` | `kernRobots()` mit Indexierungs-Sperre vor dem Livegang und KI-Crawlern |
-| `@dertobi/website-kern/next-config` | `mitKern(config)`: noindex für `*.vercel.app` |
+| `@dertobi/website-kern/next-config` | `mitKern(config)`: noindex für `*.vercel.app`, `vorschau.*` und jeden Vorschau-Bau |
 | `@dertobi/website-kern/reveal` | `<Reveal preset="fade-up">` über GSAP ScrollTrigger (GSAP wird erst nach dem ersten Zeichnen geladen), reduced-motion eingebaut; `oben` für den ersten Bildschirm (CSS-Klasse `reveal-oben`), `start`, eigene `presets`, `id` und `data-*` |
 | `@dertobi/website-kern/reveal-leicht` | `<RevealLeicht delay={100}>` ohne GSAP (IntersectionObserver und CSS-Übergang), `immediate` für den ersten Bildschirm, `versatz`, `dauer`, `kurve`, `schwelle`, `rand`; `data-sichtbar` für Kinder (mit `className="group/reveal"`) |
 | `@dertobi/website-kern/motion-presets` | Katalog der Einblend-Bewegungen (für `/motion`) |
